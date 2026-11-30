@@ -1,11 +1,14 @@
 # Upgrading
 
-## To Kotoba 0.10
+## To Kotoba 0.10, on Issho 0.7
 
-Update `{:kotoba, "~> 0.10"}`. An editor's code stays as it was. What is
-new is opt-in: an extension can change what the editor has (the link
-form, a built-in node, marks over text), and a `Kotoba.Node.Override`
-renders a node in another way. See the [Extensions](extensions.md) guide.
+Update `{:kotoba, "~> 0.10"}`, and `{:issho, "~> 0.7"}` for a shared
+editor. An editor's code stays as it was. What is new is opt-in: an
+extension can change what the editor has (the link form, a built-in node,
+marks over text), and a `Kotoba.Node.Override` renders a node in another
+way. See the [Extensions](extensions.md) guide. A shared editor takes
+`:batch`, and with Issho's `compact: true` an idle document drops what
+only its past needed. See [Collaboration](collaboration.md).
 
 ## To Kotoba 0.9, on Issho 0.5
 
