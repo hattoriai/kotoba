@@ -7,48 +7,14 @@ and Kotoba follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
-### Added
-
-- `Kotoba.Collab.Document.compact/1` removes deleted characters, moved
-  copies, and deleted blocks while preserving the content and the ids of
-  everything that remains. `Kotoba.Issho.Engine.compact/2` exposes it to
-  Issho versions that support idle compaction.
-
-- `:batch` in a shared editor's `issho` option sets how many milliseconds
-  the editor gathers its changes before sending them, 80 by default.
-  Longer delays send fewer transactions and delay what other people see.
-
-### Changed
-
-- A shared editor clears undo and redo when it opens a new epoch. Undo
-  operations from before compaction can name characters that no longer
-  exist. Pending edits still follow Issho's recovery protocol.
-
-- The browser indexes a shared document's characters once per captured
-  state, and the text nodes that held them once per render. Capturing an
-  edit and matching rendered spans no longer scan all text for each
-  character or span.
-
-- Applying shared-document operations in the browser copies only the
-  containers an operation changes. Untouched containers stay shared
-  between states, without changing the state or operations given.
-
-### Fixed
-
-- A shared editor sends its waiting batch when it is removed or its page
-  unloads. When the editor is removed, the page keeps its room until the
-  server accepts the batch, for ten seconds at most.
-- A deletion in a shared document sends no moves of what follows it. A
-  Backspace in the middle of a paragraph sent a `move_text` for each
-  character after the caret. Joining two blocks sent a `move_node` for
-  each block after them, and undoing the join sent them all back. The
-  text was right, but the document's journal kept every move.
-
-## [0.10.0] - 2026-11-04
+## [0.10.0] - 2026-11-30
 
 An extension can now change what the editor has already, as TipTap's
 `extend`, without a feature of the app in Kotoba. See "Change what the
 editor has" in the Extensions guide.
+
+Shared editors run on Issho 0.7, send their changes in batches of a
+configurable length, and can compact idle documents.
 
 ### Added
 
@@ -72,6 +38,39 @@ editor has" in the Extensions guide.
   extension (a mark of the app over text), or take it out.
 - The extension context has `request(event, payload)`: a push to the
   LiveView that returns a promise of its reply.
+- `Kotoba.Collab.Document.compact/1` removes deleted characters, moved
+  copies, and deleted blocks while preserving the content and the ids of
+  everything that remains. Kotoba's Issho engine implements Issho 0.7's
+  `c:Issho.Engine.compact/2` with it, for idle compaction (`compact: true`
+  on the Issho instance).
+- `:batch` in a shared editor's `issho` option sets how many milliseconds
+  the editor gathers its changes before sending them, 80 by default.
+  Longer delays send fewer transactions and delay what other people see.
+
+### Changed
+
+- A shared editor needs Issho 0.7 (`{:issho, "~> 0.7"}`).
+- A shared editor clears undo and redo when it opens a new epoch. Undo
+  operations from before compaction can name characters that no longer
+  exist. Pending edits still follow Issho's recovery protocol.
+- The browser indexes a shared document's characters once per captured
+  state, and the text nodes that held them once per render. Capturing an
+  edit and matching rendered spans no longer scan all text for each
+  character or span.
+- Applying shared-document operations in the browser copies only the
+  containers an operation changes. Untouched containers stay shared
+  between states, without changing the state or operations given.
+
+### Fixed
+
+- A shared editor sends its waiting batch when it is removed or its page
+  unloads. When the editor is removed, the page keeps its room until the
+  server accepts the batch, for ten seconds at most.
+- A deletion in a shared document sends no moves of what follows it. A
+  Backspace in the middle of a paragraph sent a `move_text` for each
+  character after the caret. Joining two blocks sent a `move_node` for
+  each block after them, and undoing the join sent them all back. The
+  text was right, but the document's journal kept every move.
 
 ## [0.9.2] - 2026-11-04
 

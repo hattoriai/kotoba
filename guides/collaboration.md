@@ -1,6 +1,6 @@
 # Collaboration
 
-**Optional.** Collaboration is an add-on. It needs `{:issho, "~> 0.5"}`
+**Optional.** Collaboration is an add-on. It needs `{:issho, "~> 0.7"}`
 in your deps and `import { enableCollaboration } from "kotoba/collab"` in
 your JavaScript (below). Without them, Kotoba is the same editor: Issho is
 not downloaded, Kotoba's Issho modules are not compiled, and the
@@ -22,7 +22,7 @@ Add Issho next to Kotoba:
 
 ```elixir
 {:kotoba, "~> 0.10"},
-{:issho, "~> 0.5"}
+{:issho, "~> 0.7"}
 ```
 
 Enable the optional implementation before connecting the LiveSocket:
@@ -562,12 +562,11 @@ that moves leave behind, and deleted blocks. It preserves the content and
 the ids of every node and character that remains. A comment anchored to a
 deleted character has no surviving anchor after compaction.
 
-With an Issho version that supports idle compaction, set `compact: true`
-on the Issho instance to enable it. After the last session leaves and
-`:ttl` passes, Issho can save the compacted state as a new epoch that
-continues the previous one. Issho controls when the size reduction is
-large enough to save. Released Issho versions without the optional
-`compact/2` engine callback keep the original state.
+Set `compact: true` on the Issho instance to enable it (Issho 0.7). After
+the last session leaves and `:ttl` passes, Issho can save the compacted
+state as a new epoch that continues the previous one. Issho controls when
+the size reduction is large enough to save. Without `compact: true`, the
+document keeps its original state.
 
 An offline tab's edits that name surviving ids can still apply. Edits
 that name removed characters need review, and the editor preserves the
