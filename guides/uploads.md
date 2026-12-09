@@ -112,10 +112,12 @@ that is not shared.
 The size limit and the accepted extensions are the ones of
 `Phoenix.LiveView.allow_upload/3`. Then Kotoba reads the first bytes of
 each file on the server. It keeps a content type only when the bytes prove
-it: PNG, JPEG, GIF and WebP images, PDF, MP4 and WebM video, UTF-8 plain
-text, ZIP and Office files. Every other file is stored as
+it: PNG, JPEG, GIF and WebP images, PDF, MP4, WebM and QuickTime video,
+UTF-8 plain text, ZIP and Office files. Every other file is stored as
 `application/octet-stream`. The type
-that the browser sends is not trusted.
+that the browser sends is not trusted: an Office document is one by its
+contents, so a ZIP renamed `.docx` is `application/zip`. (This is
+Storehouse 0.5's check and later; see `Kotoba.Attachments`.)
 
 The storage key takes its extension from the checked type, never from the
 client's file name. So a key never ends in `.html` or `.svg`. The file
@@ -291,9 +293,10 @@ A PDF and a video show in the document, not as a file name:
   `video` element with the browser's controls. It loads only the metadata
   (`preload="metadata"`) and never plays by itself. In the editor, a video
   that the browser cannot play (a codec it does not have, a missing file)
-  shows as a file. Other formats (QuickTime `.mov`, Matroska `.mkv`) are
-  files: convert them to MP4 (H.264 and AAC plays in every browser) before
-  or after the upload.
+  shows as a file. Other formats are files: a QuickTime `.mov` (what an
+  iPhone records) is kept as `video/quicktime` with a `.mov` key, and a
+  Matroska `.mkv` as `application/octet-stream`. Convert them to MP4
+  (H.264 and AAC plays in every browser) before or after the upload.
 
 Add the extensions to the upload, and a size limit for videos:
 

@@ -94,11 +94,16 @@ defmodule Kotoba.AttachmentsTest do
     assert %{content_type: "image/heic"} =
              describe_bytes(dir, ftyp("heic", ["mif1"]), "video/mp4")
 
+    # A phone's .mov: QuickTime, by its own brand, whatever the claim.
+    assert %{content_type: "video/quicktime"} = describe_bytes(dir, ftyp("qt  ", ["qt  "]), "")
+
+    assert %{content_type: "video/quicktime"} =
+             describe_bytes(dir, ftyp("qt  ", ["qt  "]), "video/mp4")
+
     matroska = :binary.replace(@webm, "webm", "mkvx")
 
     for {bytes, claim} <- [
           {matroska, "video/webm"},
-          {ftyp("qt  ", ["qt  "]), "video/quicktime"},
           {ftyp("M4A ", ["isom"]), "video/mp4"},
           {ftyp("abcd", ["abcd"]), "video/mp4"},
           {<<0x1A, 0x45, 0xDF, 0xA3>>, "video/webm"},
@@ -136,12 +141,28 @@ defmodule Kotoba.AttachmentsTest do
     assert %{content_type: "text/plain"} = describe_bytes(dir, text, "text/plain")
   end
 
-  test "ZIP and Office files by their signatures", %{dir: dir} do
+  # A ZIP's local file header, with no data: the name is what is read.
+  defp zip_entry(name) do
+    <<"PK", 3, 4, 0::size(22)-unit(8), byte_size(name)::little-16, 0::little-16, name::binary>>
+  end
+
+  test "ZIP and Office files by their contents", %{dir: dir} do
     docx = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
     zip = <<"PK", 3, 4, "rest">>
+    word = zip_entry("[Content_Types].xml") <> zip_entry("word/document.xml")
     ole = <<0xD0, 0xCF, 0x11, 0xE0, 0xA1, 0xB1, 0x1A, 0xE1, "rest">>
 
-    assert %{content_type: ^docx} = describe_bytes(dir, zip, docx)
+    # A .docx by its main part, whatever the browser claims.
+    for claim <- [docx, "application/octet-stream", nil] do
+      assert %{content_type: ^docx} = describe_bytes(dir, word, claim)
+    end
+
+    # A ZIP that only claims to be a .docx, or one with macros, is a ZIP.
+    assert %{content_type: "application/zip"} = describe_bytes(dir, zip, docx)
+
+    assert %{content_type: "application/zip"} =
+             describe_bytes(dir, word <> zip_entry("word/vbaProject.bin"), docx)
+
     assert %{content_type: "application/zip"} = describe_bytes(dir, zip, "text/html")
     assert %{content_type: "application/msword"} = describe_bytes(dir, ole, "application/msword")
     assert %{content_type: "application/octet-stream"} = describe_bytes(dir, ole, "text/html")

@@ -70,7 +70,8 @@ and shows it with no new rendering. So:
 
 Kotoba reads the first bytes of each uploaded file on the server and
 keeps a content type only when the bytes prove it: PNG, JPEG, GIF, WebP,
-PDF, MP4 and WebM video, UTF-8 plain text, ZIP and Office files. Every other file is
+PDF, MP4, WebM and QuickTime video, UTF-8 plain text, ZIP and Office files (an
+Office document by its contents). Every other file is
 `application/octet-stream`. The type that the browser sends is not used.
 The storage key takes its extension from the checked type, so a key never
 ends in `.html` or `.svg`. The file name is cleaned of control and
