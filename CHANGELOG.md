@@ -7,6 +7,19 @@ and Kotoba follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Changed
+
+- Kotoba's own development and CI use Storehouse 0.6. An app's
+  requirement stays `{:storehouse, "~> 0.2"}`, and the checks of an
+  upload are those of the Storehouse it has: from Storehouse 0.4.2 a
+  QuickTime video (an iPhone's `.mov`) is `video/quicktime`, kept with a
+  `.mov` key, where it was `application/octet-stream`; it still renders as
+  a file, not a player. From Storehouse 0.5 an Office document is one by
+  its contents: a ZIP that only claims to be a `.docx`, `.xlsx` or `.pptx`,
+  or one with macros, is `application/zip`, and an older Office file
+  (`.doc`, `.xls`, `.ppt`) is one by the stream its directory names. The
+  `Kotoba.Attachments` docs and the Uploads and Security guides say so.
+
 ## [0.10.0] - 2026-11-30
 
 An extension can now change what the editor has already, as TipTap's

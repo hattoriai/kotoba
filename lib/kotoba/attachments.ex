@@ -16,13 +16,20 @@ if Code.ensure_loaded?(Storehouse) do
       * MP4 video (`video/mp4`), from its `ftyp` box with an MP4 brand
         (`isom`, `mp41`, `mp42`, `avc1`, `M4V `, …), and WebM video
         (`video/webm`), from its EBML header with the `webm` document type.
-        A QuickTime (`.mov`), Matroska (`.mkv`) or audio-only (`M4A `) file
-        is not in the list.
-      * ZIP files (`PK\\x03\\x04`): the Office Open XML and OpenDocument
-        types when the browser claims one of them, else `application/zip`.
+        QuickTime video (`video/quicktime`, a phone's `.mov`), from its
+        `ftyp` box with the `qt  ` brand. A Matroska (`.mkv`) or audio-only
+        (`M4A `) file is not in the list.
+      * ZIP files (`PK\\x03\\x04`), and the Office documents that are ZIP
+        files, by their contents, not the browser's claim: Word, Excel and
+        PowerPoint (`.docx`, `.xlsx`, `.pptx`) by their main part
+        (`word/document.xml`, …), OpenDocument (`.odt`, `.ods`, `.odp`) by
+        its `mimetype` entry. One with macros, or any other ZIP (one renamed
+        `.docx`), is `application/zip`.
       * The older Office files (the OLE2 signature): `application/msword`,
-        `application/vnd.ms-excel` or `application/vnd.ms-powerpoint` when the
-        browser claims one of them.
+        `application/vnd.ms-excel` or `application/vnd.ms-powerpoint` by the
+        stream their directory names. Only for a large file, whose directory
+        is past the start of the file that is read, does the browser's claim
+        of one of the three stand.
       * `text/plain`, only when the browser claims it and the start of the
         file is valid UTF-8 with no NUL byte.
 
@@ -41,7 +48,9 @@ if Code.ensure_loaded?(Storehouse) do
 
     The checks and the store are [Storehouse](https://hexdocs.pm/storehouse)'s
     (`Storehouse.Check`, `Storehouse.store/2`): these functions give them as
-    attachments.
+    attachments. The list above is Storehouse 0.5's and later: before 0.4.2
+    a QuickTime file is `application/octet-stream`, and before 0.5 a ZIP or
+    an older Office file takes the Office type the browser claims.
     """
 
     alias Kotoba.Nodes.Attachment
